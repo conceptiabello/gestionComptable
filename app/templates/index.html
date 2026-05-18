@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Telos - Gestion Comptable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg2: #111827;
+      --card: rgba(255,255,255,0.06);
+      --card-border: rgba(255,255,255,0.12);
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0ea5e9;
+      --success: #22c55e;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(34,197,94,0.14), transparent 28%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.4px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--success));
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+      border-radius: 14px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border-color: rgba(255,255,255,0.16);
+    }
+
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 14px 30px rgba(14,165,233,0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+      padding: 70px 0 50px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56,189,248,0.12);
+      color: #7dd3fc;
+      border: 1px solid rgba(125,211,252,0.18);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 5vw, 4.8rem);
+      line-height: 1.05;
+      margin: 0 0 18px;
+      max-width: 11ch;
+    }
+
+    .lead {
+      font-size: 1.08rem;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 640px;
+      margin-bottom: 28px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+      padding: 16px 18px;
+      border-radius: 18px;
+      min-width: 150px;
+      backdrop-filter: blur(10px);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.2rem;
+      margin-bottom: 4px;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .dashboard-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--card-border);
+      border-radius: 28px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+    }
+
+    .dashboard-card h3 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mini-box {
+      background: rgba(15,23,42,0.55);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 16px;
+      min-height: 120px;
+    }
+
+    .mini-box .label {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+
+    .mini-box .value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .mini-box .desc {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      padding: 24px 0 70px;
+    }
+
+    .feature {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+      border-radius: 22px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+
+    .feature .icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: rgba(56,189,248,0.16);
+      color: #7dd3fc;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .feature h4 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+    }
+
+    .feature p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .footer {
+      padding: 14px 0 30px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 960px) {
+      .hero,
+      .features {
+        grid-template-columns: 1fr;
+      }
+      h1 {
+        max-width: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
+      }
+      .mini-grid {
+        grid-template-columns: 1fr;
+      }
+      .stat {
+        min-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <div class="brand">
+        <div class="logo">T</div>
+        <div>
+          Telos
+          <div style="font-size: 0.85rem; color: var(--muted); font-weight: 500;">Gestion comptable intelligente</div>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <a class="btn btn-outline" href="/login">Se connecter</a>
+        <a class="btn btn-primary" href="/register">S’inscrire</a>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="badge">Comptabilité • Entreprises • Experts-comptables</div>
+        <h1>Gérez votre comptabilité avec clarté et précision.</h1>
+        <p class="lead">
+          Telos centralise vos entreprises, vos écritures, vos documents et vos tableaux de bord dans une interface élégante, rapide et pensée pour les besoins réels des cabinets et des entreprises.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/register">Créer un compte</a>
+          <a class="btn btn-outline" href="/login">Accéder à mon espace</a>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <strong>Tableau de bord</strong>
+            <span>Suivi clair des indicateurs comptables</span>
+          </div>
+          <div class="stat">
+            <strong>Multi-entreprises</strong>
+            <span>Gestion centralisée de plusieurs entités</span>
+          </div>
+          <div class="stat">
+            <strong>Sécurisé</strong>
+            <span>Connexion et profils liés à Supabase</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-card">
+        <h3>Aperçu de l’interface</h3>
+        <div class="mini-grid">
+          <div class="mini-box">
+            <div class="label">Résultat mensuel</div>
+            <div class="value">+18,4%</div>
+            <div class="desc">Vision rapide des performances de l’entreprise.</div>
+          </div>
+          <div class="mini-box">
+            <div class="label">Documents</div>
+            <div class="value">124</div>
+            <div class="desc">Factures, pièces et autorisations centralisées.</div>
+          </div>
+          <div class="mini-box">
+            <div class="label">Écritures</div>
+            <div class="value">2 846</div>
+            <div class="desc">Transactions suivies dans une base structurée.</div>
+          </div>
+          <div class="mini-box">
+            <div class="label">Conformité</div>
+            <div class="value">OK</div>
+            <div class="desc">Contrôle des champs essentiels avant validation.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <article class="feature">
+        <div class="icon">01</div>
+        <h4>Inscription guidée</h4>
+        <p>Un parcours simple pour créer le compte, renseigner l’entreprise et choisir les options utiles dès le départ.</p>
+      </article>
+
+      <article class="feature">
+        <div class="icon">02</div>
+        <h4>Gestion comptable structurée</h4>
+        <p>Une base solide pour les comptes, les entreprises, les profils et la logique métier autour de Supabase.</p>
+      </article>
+
+      <article class="feature">
+        <div class="icon">03</div>
+        <h4>Interface professionnelle</h4>
+        <p>Un design moderne qui inspire confiance et donne immédiatement une image sérieuse de votre solution.</p>
+      </article>
+    </section>
+
+    <div class="footer">
+      © 2026 Telos — Plateforme de gestion comptable.
+    </div>
+  </div>
+</body>
+</html>

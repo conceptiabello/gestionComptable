@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inscription | Fintech</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <h2>Créer un compte</h2>
+            <p>Rejoignez Fintech pour gérer vos activités comptables en toute sécurité.</p>
+
+            <form method="post" action="/auth/signup" enctype="multipart/form-data">
+                <label>Prénom</label>
+                <input type="text" name="first_name" placeholder="Votre prénom" required>
+
+                <label>Nom</label>
+                <input type="text" name="last_name" placeholder="Votre nom" required>
+
+                <label>Email</label>
+                <input type="email" name="email" placeholder="exemple@domaine.com" required>
+
+                <label>Téléphone</label>
+                <input type="text" name="phone" placeholder="+229 01 00 00 00 00">
+
+                <label>Mot de passe</label>
+                <input type="password" name="password" placeholder="••••••••" required>
+
+                <label>Type d’utilisateur</label>
+                <select name="user_type" id="userType" required>
+                    <option value="">Choisir un rôle</option>
+                    <option value="company_owner">Propriétaire d’entreprise</option>
+                    <option value="accounting_firm_owner">Cabinet comptable</option>
+                </select>
+
+                <label>Activité catégorie Bien</label>
+                <select name="activity_bien_code" id="activityBien">
+                    <option value="">-- Aucune --</option>
+                    <option value="ACT_PHARMACIE">Pharmacie</option>
+                    <option value="ACT_BOULANGERIE">Boulangerie</option>
+                    <option value="ACT_BOUTIQUE_VETEMENTS">Boutique de vêtements</option>
+                    <option value="ACT_MENUISERIE">Menuiserie</option>
+                </select>
+
+                <label>Activité catégorie Service</label>
+                <select name="activity_service_code" id="activityService">
+                    <option value="">-- Aucune --</option>
+                    <option value="ACT_CONSEIL_FISCAL">Conseil fiscal</option>
+                    <option value="ACT_PLUMBING">Plomberie</option>
+                    <option value="ACT_ACCOUNTING">Comptabilité</option>
+                    <option value="ACT_CABINET_EXPERTISE">Cabinet d’expertise</option>
+                </select>
+
+                <label>Souhaitez-vous être accompagné par un expert-comptable ?</label>
+                <select name="wants_accountant_support" id="accountantSupport" required>
+                    <option value="no">Non</option>
+                    <option value="yes">Oui</option>
+                </select>
+
+                <div id="accountantBlock" class="d-none">
+                    <label>Choisir un expert-comptable</label>
+                    <select name="accountant_id" id="accountantSelect">
+                        <option value="">Sélectionnez un expert-comptable</option>
+                    </select>
+                </div>
+
+                <div id="authorizationBlock" class="d-none">
+                    <label>Fichier d'autorisation d'ouverture du cabinet</label>
+                    <input type="file" name="authorization_file" accept=".pdf,.png,.jpg,.jpeg">
+                </div>
+
+                <div id="orderBlock" class="d-none">
+                    <label>Numéro d'appartenance à l'ordre des experts-comptables</label>
+                    <input type="text" name="order_number" placeholder="Numéro d'ordre">
+                </div>
+
+                <input type="hidden" name="activity_type" id="activityType" value="">
+
+                <button type="submit" class="btn btn-primary full mt-3">S’inscrire</button>
+            </form>
+
+            <div class="auth-links">
+                <a href="/login">J’ai déjà un compte</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const activityBien = document.getElementById("activityBien");
+        const activityService = document.getElementById("activityService");
+        const authorizationBlock = document.getElementById("authorizationBlock");
+        const orderBlock = document.getElementById("orderBlock");
+        const userType = document.getElementById("userType");
+        const accountantSupport = document.getElementById("accountantSupport");
+        const accountantBlock = document.getElementById("accountantBlock");
+        const activityType = document.getElementById("activityType");
+
+        function updateFields() {
+            const bien = activityBien.value;
+            const service = activityService.value;
+            const needsCabinetDocs =
+                bien === "ACT_CABINET_EXPERTISE" ||
+                service === "ACT_CABINET_EXPERTISE" ||
+                userType.value === "accounting_firm_owner";
+
+            const needsAccountant = accountantSupport.value === "yes";
+
+            authorizationBlock.classList.toggle("d-none", !needsCabinetDocs);
+            orderBlock.classList.toggle("d-none", !needsCabinetDocs);
+            accountantBlock.classList.toggle("d-none", !needsAccountant);
+
+            if (bien && service) {
+                activityType.value = "bien_service";
+            } else if (bien) {
+                activityType.value = "bien";
+            } else if (service) {
+                activityType.value = "service";
+            } else {
+                activityType.value = "";
+            }
+        }
+
+        activityBien.addEventListener("change", updateFields);
+        activityService.addEventListener("change", updateFields);
+        userType.addEventListener("change", updateFields);
+        accountantSupport.addEventListener("change", updateFields);
+
+        updateFields();
+    </script>
+</body>
+</html>
