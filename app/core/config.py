@@ -1,12 +1,5 @@
-from pydantic import BaseModel
-from dotenv import load_dotenv
 import os
 
-load_dotenv()
-
-class Settings(BaseModel):
-    supabase_url: str = os.getenv("SUPABASE_URL", "https://dhtcquhrwxpvrknklcac.supabase.co/rest/v1/")
-    supabase_key: str = os.getenv("SUPABASE_KEY", "sb_publishable_H0YIKp2OHpqiDYDQy7LgNQ_Jhq77nn1")
-    app_name: str = os.getenv("APP_NAME", "Fintech")
-
-settings = Settings()
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_ANON_KEY = os.getenv("SUPABASE_ANON_KEY")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
