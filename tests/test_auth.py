@@ -1,10 +1,11 @@
-"""Basic tests for auth service (placeholder)."""
-from app.auth import service
+from app.auth.router import ANONYMOUS_ACCOUNTANT_ID, _accountant_label, is_strong_password
 
 
-def test_create_and_get_user():
-    u = service.create_user("alice@example.com", "secret")
-    assert u["email"] == "alice@example.com"
-    found = service.get_user_by_email("alice@example.com")
-    assert found is not None
-    assert found["id"] == u["id"]
+def test_password_strength_validation():
+    assert is_strong_password("Compta@2026")
+    assert not is_strong_password("secret")
+
+
+def test_anonymous_accountant_label():
+    assert _accountant_label(ANONYMOUS_ACCOUNTANT_ID) == "Expert-comptable anonyme Fintech"
+

@@ -1,2 +1,8 @@
-# Minimal requirements
+﻿fastapi
+uvicorn[standard]
+supabase
+python-dotenv
+python-multipart
+jinja2
+email-validator
 pytest

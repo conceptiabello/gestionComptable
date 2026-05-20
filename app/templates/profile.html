@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body>
+  <main class="auth-panel">
+    <div class="form-card">
+      <header>
+        <div class="eyebrow">Profil</div>
+        <h2>Modifier les informations du compte</h2>
+        <p class="subtle">Ces informations sont mises à jour dans les métadonnées de l'utilisateur Supabase Auth.</p>
+        {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+        {% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+      </header>
+
+      <form method="post" action="/profile">
+        <div class="grid-2">
+          <div class="field"><label>Prénom</label><input name="first_name" value="{{ metadata.first_name or '' }}" required></div>
+          <div class="field"><label>Nom</label><input name="last_name" value="{{ metadata.last_name or '' }}" required></div>
+        </div>
+        <div class="grid-2">
+          <div class="field"><label>Téléphone</label><input name="phone" value="{{ metadata.phone or '' }}" required></div>
+          <div class="field">
+            <label>Activité principale</label>
+            <select name="activity" id="activitySelect" required>
+              {% for item in activities %}
+              <option value="{{ item.code }}" {% if metadata.activity == item.code %}selected{% endif %}>{{ item.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="conditional" id="orderBox">
+          <div class="field"><label>Numéro d'appartenance à l'ordre</label><input name="order_membership_number" id="orderInput" value="{{ metadata.order_membership_number or '' }}"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field"><label>Nom de l'entreprise</label><input name="company_name" value="{{ metadata.company_name or '' }}" required></div>
+          <div class="field"><label>Pays UEMOA</label><input name="country" value="{{ metadata.country or '' }}" required></div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label>RCCM / Référence</label><input name="company_rccm" value="{{ metadata.company_rccm or '' }}" required></div>
+          <div class="field"><label>IFU / NIF</label><input name="company_ifu" value="{{ metadata.company_ifu or '' }}" required></div>
+          <div class="field">
+            <label>Forme juridique</label>
+            <select name="legal_status" required>
+              {% for item in legal_statuses %}
+              <option value="{{ item.code }}" {% if metadata.legal_status == item.code %}selected{% endif %}>{{ item.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field"><label>Adresse</label><input name="company_address" value="{{ metadata.company_address or '' }}" required></div>
+
+        <label>Accompagnement comptable</label>
+        <div class="choice-row">
+          <label class="choice-card"><input type="radio" name="accounting_mode" value="self" {% if metadata.accounting_mode != 'supported' %}checked{% endif %}><span><strong>Je gère ma comptabilité</strong><span>Attribution d'un expert-comptable anonyme.</span></span></label>
+          <label class="choice-card"><input type="radio" name="accounting_mode" value="supported" {% if metadata.accounting_mode == 'supported' %}checked{% endif %}><span><strong>Je veux être accompagné</strong><span>Associer un cabinet partenaire.</span></span></label>
+        </div>
+        <div class="conditional" id="accountantBox">
+          <div class="field">
+            <label>Expert-comptable</label>
+            <select name="accountant_id" id="accountantSelect">
+              <option value="">Choisir un cabinet</option>
+              {% for accountant in accountants %}
+              <option value="{{ accountant.id }}" {% if metadata.accountant_id == accountant.id %}selected{% endif %}>{{ accountant.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a class="btn-secondary" href="/dashboard">Retour dashboard</a>
+          <button class="btn-main" type="submit">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const activitySelect = document.getElementById('activitySelect');
+    const orderBox = document.getElementById('orderBox');
+    const orderInput = document.getElementById('orderInput');
+    const accountantBox = document.getElementById('accountantBox');
+    const accountantSelect = document.getElementById('accountantSelect');
+    const modes = [...document.querySelectorAll('input[name="accounting_mode"]')];
+    function toggleExpertFields() {
+      const show = activitySelect.value === 'expertise_comptable';
+      orderBox.classList.toggle('show', show);
+      orderInput.required = show;
+    }
+    function toggleAccountant() {
+      const supported = modes.some(item => item.checked && item.value === 'supported');
+      accountantBox.classList.toggle('show', supported);
+      accountantSelect.required = supported;
+    }
+    activitySelect.addEventListener('change', toggleExpertFields);
+    modes.forEach(item => item.addEventListener('change', toggleAccountant));
+    toggleExpertFields();
+    toggleAccountant();
+  </script>
+</body>
+</html>

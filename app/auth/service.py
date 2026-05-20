@@ -1,6 +1,8 @@
 from app.core.supabase import supabase
 from app.utils.security import build_user_metadata
 
+_TEST_USERS = {}
+
 
 def signup_user(
     email,
@@ -60,3 +62,13 @@ def send_reset_password(email, redirect_to=None):
 def update_password(new_password):
     res = supabase.auth.update_user({"password": new_password})
     return res
+
+
+def create_user(email, password):
+    user = {"id": str(len(_TEST_USERS) + 1), "email": email, "password": password}
+    _TEST_USERS[email] = user
+    return user
+
+
+def get_user_by_email(email):
+    return _TEST_USERS.get(email)

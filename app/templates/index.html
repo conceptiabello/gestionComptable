@@ -1,396 +1,449 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telos - Gestion Comptable</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fintech UEMOA | Gestion comptable intelligente</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
   <style>
-    :root {
-      --bg: #0f172a;
-      --bg2: #111827;
-      --card: rgba(255,255,255,0.06);
-      --card-border: rgba(255,255,255,0.12);
-      --text: #e5e7eb;
-      --muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-dark: #0ea5e9;
-      --success: #22c55e;
-      --shadow: 0 20px 60px rgba(0,0,0,0.35);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
     body {
-      margin: 0;
-      font-family: 'Inter', sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(56,189,248,0.18), transparent 30%),
-        radial-gradient(circle at top right, rgba(34,197,94,0.14), transparent 28%),
-        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
-      color: var(--text);
+      background: #f4f7fb;
+      color: var(--ink);
+    }
+    .home-shell {
       min-height: 100vh;
+      overflow: hidden;
     }
-
-    .container {
-      width: 100%;
-      max-width: 1200px;
+    .home-nav {
+      max-width: 1180px;
       margin: 0 auto;
-      padding: 24px;
-    }
-
-    .navbar {
+      padding: 22px 24px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      padding: 18px 0;
+      gap: 16px;
     }
-
-    .brand {
+    .home-actions {
       display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 1.2rem;
-      letter-spacing: 0.4px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-
-    .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--primary), var(--success));
+    .hero-band {
+      background:
+        linear-gradient(135deg, rgba(16, 32, 51, 0.98), rgba(18, 48, 71, 0.95) 48%, rgba(15, 81, 75, 0.96));
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 64px 24px 34px;
       display: grid;
-      place-items: center;
-      color: white;
-      font-weight: 800;
-      box-shadow: var(--shadow);
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 34px;
+      align-items: center;
     }
-
-    .nav-actions {
+    .intro-label {
+      color: #72e5d1;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .hero-inner h1 {
+      margin: 10px 0 18px;
+      font-size: clamp(46px, 7vw, 86px);
+      line-height: 0.94;
+      max-width: 760px;
+    }
+    .hero-inner p {
+      color: rgba(255, 255, 255, 0.76);
+      font-size: 18px;
+      line-height: 1.75;
+      max-width: 720px;
+    }
+    .hero-buttons {
       display: flex;
       gap: 12px;
       flex-wrap: wrap;
+      margin-top: 26px;
     }
-
-    .btn {
+    .btn-light {
+      min-height: 44px;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 12px 18px;
-      border-radius: 14px;
+      padding: 11px 16px;
       text-decoration: none;
-      font-weight: 600;
-      transition: 0.25s ease;
-      border: 1px solid transparent;
+      font-weight: 900;
+      background: #fff;
+      color: var(--navy);
     }
-
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border-color: rgba(255,255,255,0.16);
-    }
-
-    .btn-outline:hover {
-      background: rgba(255,255,255,0.06);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white;
-      box-shadow: 0 14px 30px rgba(14,165,233,0.25);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-1px);
-    }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 36px;
-      align-items: center;
-      padding: 70px 0 50px;
-    }
-
-    .badge {
+    .btn-ghost {
+      min-height: 44px;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(56,189,248,0.12);
-      color: #7dd3fc;
-      border: 1px solid rgba(125,211,252,0.18);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      margin-bottom: 18px;
-    }
-
-    h1 {
-      font-size: clamp(2.4rem, 5vw, 4.8rem);
-      line-height: 1.05;
-      margin: 0 0 18px;
-      max-width: 11ch;
-    }
-
-    .lead {
-      font-size: 1.08rem;
-      line-height: 1.8;
-      color: var(--muted);
-      max-width: 640px;
-      margin-bottom: 28px;
-    }
-
-    .hero-actions {
-      display: flex;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin-bottom: 28px;
-    }
-
-    .stats {
-      display: flex;
-      gap: 18px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .stat {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--card-border);
-      padding: 16px 18px;
-      border-radius: 18px;
-      min-width: 150px;
-      backdrop-filter: blur(10px);
-    }
-
-    .stat strong {
-      display: block;
-      font-size: 1.2rem;
-      margin-bottom: 4px;
-    }
-
-    .stat span {
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    .dashboard-card {
+      justify-content: center;
+      padding: 11px 16px;
+      text-decoration: none;
+      font-weight: 900;
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.06);
-      border: 1px solid var(--card-border);
-      border-radius: 28px;
-      padding: 22px;
-      backdrop-filter: blur(16px);
-      box-shadow: var(--shadow);
     }
-
-    .dashboard-card h3 {
-      margin: 0 0 14px;
-      font-size: 1.05rem;
+    .product-visual {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.24);
     }
-
-    .mini-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px;
+    .window-bar {
+      display: flex;
+      gap: 7px;
+      padding: 0 0 14px;
     }
-
-    .mini-box {
-      background: rgba(15,23,42,0.55);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 18px;
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.38);
+    }
+    .mock-dashboard {
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 8px;
       padding: 16px;
-      min-height: 120px;
     }
-
-    .mini-box .label {
-      color: var(--muted);
-      font-size: 0.85rem;
-      margin-bottom: 8px;
-    }
-
-    .mini-box .value {
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-
-    .mini-box .desc {
-      color: #cbd5e1;
-      font-size: 0.9rem;
-      line-height: 1.5;
-    }
-
-    .features {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 18px;
-      padding: 24px 0 70px;
-    }
-
-    .feature {
-      background: rgba(255,255,255,0.05);
-      border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 22px;
-      backdrop-filter: blur(12px);
-    }
-
-    .feature .icon {
-      width: 46px;
-      height: 46px;
-      border-radius: 14px;
-      display: grid;
-      place-items: center;
-      background: rgba(56,189,248,0.16);
-      color: #7dd3fc;
-      font-weight: 800;
+    .mock-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       margin-bottom: 14px;
     }
-
-    .feature h4 {
-      margin: 0 0 10px;
-      font-size: 1.05rem;
+    .mock-company {
+      font-weight: 900;
+      color: var(--navy);
     }
-
-    .feature p {
-      margin: 0;
+    .mock-badge {
+      color: var(--green);
+      background: #e9fbf4;
+      border: 1px solid #bcebd8;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .mock-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .mock-kpi, .mock-panel {
+      background: #fff;
+      border: 1px solid #d8dee8;
+      border-radius: 8px;
+      padding: 13px;
+    }
+    .mock-kpi span, .mock-row span {
+      display: block;
       color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .mock-kpi strong {
+      display: block;
+      margin-top: 6px;
+      font-size: 20px;
+    }
+    .mock-panel {
+      display: grid;
+      gap: 9px;
+    }
+    .mock-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 10px;
+      background: #f4f7fb;
+      border-radius: 8px;
+    }
+    .mock-row strong {
+      color: var(--teal);
+      font-size: 13px;
+    }
+    .stats-strip {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px 42px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.13);
+      border-radius: 8px;
+      padding: 18px;
+      color: #fff;
+    }
+    .stat-box strong {
+      display: block;
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    .stat-box span {
+      color: rgba(255,255,255,0.7);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .section {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 64px 24px 10px;
+    }
+    .section-head {
+      max-width: 760px;
+      margin-bottom: 24px;
+    }
+    .section-kicker {
+      color: var(--teal);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .section h2 {
+      margin: 8px 0 12px;
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: 1.02;
+    }
+    .section p {
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 17px;
+    }
+    .problem-grid, .module-grid, .coverage-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .problem-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .module-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .coverage-grid {
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 20px;
+    }
+    .info-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 10px 28px rgba(16,32,51,0.05);
+    }
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+    .info-card p {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .card-tag {
+      display: inline-flex;
+      margin-top: 14px;
+      color: var(--green);
+      background: #e9fbf4;
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .coverage-card {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      padding: 15px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .cta-band {
+      max-width: 1180px;
+      margin: 64px auto;
+      padding: 44px 24px;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .cta-band h2 {
+      margin: 0 auto 12px;
+      font-size: clamp(30px, 4vw, 52px);
+      max-width: 780px;
+      line-height: 1.04;
+    }
+    .cta-band p {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      color: rgba(255,255,255,0.74);
       line-height: 1.7;
     }
-
-    .footer {
-      padding: 14px 0 30px;
-      color: var(--muted);
-      text-align: center;
-      font-size: 0.92rem;
-    }
-
-    @media (max-width: 960px) {
-      .hero,
-      .features {
-        grid-template-columns: 1fr;
-      }
-      h1 {
-        max-width: none;
+    @media (max-width: 980px) {
+      .hero-inner, .problem-grid, .module-grid, .stats-strip, .coverage-grid {
+        grid-template-columns: 1fr 1fr;
       }
     }
-
-    @media (max-width: 640px) {
-      .navbar {
+    @media (max-width: 680px) {
+      .home-nav {
         flex-direction: column;
         align-items: flex-start;
-        gap: 14px;
       }
-      .mini-grid {
+      .hero-inner, .problem-grid, .module-grid, .stats-strip, .coverage-grid, .mock-kpis {
         grid-template-columns: 1fr;
       }
-      .stat {
-        min-width: 100%;
+      .hero-inner {
+        padding-top: 38px;
+      }
+      .hero-inner h1 {
+        font-size: 44px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header class="navbar">
-      <div class="brand">
-        <div class="logo">T</div>
-        <div>
-          Telos
-          <div style="font-size: 0.85rem; color: var(--muted); font-weight: 500;">Gestion comptable intelligente</div>
-        </div>
-      </div>
-
-      <div class="nav-actions">
-        <a class="btn btn-outline" href="/login">Se connecter</a>
-        <a class="btn btn-primary" href="/auth/signup">S’inscrire</a>
+  <div class="home-shell">
+    <header class="home-nav">
+      <a class="brand-mark" href="/">
+        <span class="brand-icon">F</span>
+        <span>Fintech UEMOA</span>
+      </a>
+      <div class="home-actions">
+        <a class="btn-secondary" href="/login">Se connecter</a>
+        <a class="btn-main" href="/signup">Créer un compte</a>
       </div>
     </header>
 
-    <section class="hero">
-      <div>
-        <div class="badge">Comptabilité • Entreprises • Experts-comptables</div>
-        <h1>Gérez votre comptabilité avec clarté et précision.</h1>
-        <p class="lead">
-          Telos centralise vos entreprises, vos écritures, vos documents et vos tableaux de bord dans une interface élégante, rapide et pensée pour les besoins réels des cabinets et des entreprises.
-        </p>
+    <main>
+      <section class="hero-band">
+        <div class="hero-inner">
+          <div>
+            <div class="intro-label">Introducing Fintech UEMOA</div>
+            <h1>La comptabilité intelligente pour les entreprises et ONG de l'UEMOA.</h1>
+            <p>
+              Fintech centralise l'inscription, le profil, l'entreprise, l'accompagnement comptable et les premiers indicateurs dans une interface pensée pour les réalités des organisations africaines.
+            </p>
+            <div class="hero-buttons">
+              <a class="btn-light" href="/signup">Démarrer l'inscription</a>
+              <a class="btn-ghost" href="#solution">Découvrir la solution</a>
+            </div>
+          </div>
 
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="/auth/signup">S’inscrire</a>
-          <a class="btn btn-outline" href="/login">Accéder à mon espace</a>
+          <aside class="product-visual" aria-label="Aperçu de l'interface Fintech">
+            <div class="window-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+            <div class="mock-dashboard">
+              <div class="mock-top">
+                <div>
+                  <div class="mock-company">Bienvenue Awa</div>
+                  <span class="subtle">Fintech aide votre entreprise à mieux gérer sa comptabilité.</span>
+                </div>
+                <div class="mock-badge">Actif</div>
+              </div>
+              <div class="mock-kpis">
+                <div class="mock-kpi"><span>Documents</span><strong>128</strong></div>
+                <div class="mock-kpi"><span>Plan comptable</span><strong>OK</strong></div>
+                <div class="mock-kpi"><span>Expert</span><strong>Lié</strong></div>
+              </div>
+              <div class="mock-panel">
+                <div class="mock-row"><span>Configuration entreprise</span><strong>Terminée</strong></div>
+                <div class="mock-row"><span>Suivi SYSCOHADA</span><strong>Prêt</strong></div>
+                <div class="mock-row"><span>Validation email</span><strong>Sécurisée</strong></div>
+              </div>
+            </div>
+          </aside>
         </div>
 
-        <div class="stats">
-          <div class="stat">
-            <strong>Tableau de bord</strong>
-            <span>Suivi clair des indicateurs comptables</span>
-          </div>
-          <div class="stat">
-            <strong>Multi-entreprises</strong>
-            <span>Gestion centralisée de plusieurs entités</span>
-          </div>
-          <div class="stat">
-            <strong>Sécurisé</strong>
-            <span>Connexion et profils liés à Supabase</span>
-          </div>
+        <div class="stats-strip">
+          <div class="stat-box"><strong>8</strong><span>Pays UEMOA ciblés pour une gestion comptable régionale.</span></div>
+          <div class="stat-box"><strong>2</strong><span>Parcours adaptés : entreprise classique ou ONG.</span></div>
+          <div class="stat-box"><strong>Auth</strong><span>Comptes, profils et sessions gérés avec Supabase.</span></div>
+          <div class="stat-box"><strong>Expert</strong><span>Accompagnement libre ou attribution anonyme automatique.</span></div>
         </div>
-      </div>
+      </section>
 
-      <div class="dashboard-card">
-        <h3>Aperçu de l’interface</h3>
-        <div class="mini-grid">
-          <div class="mini-box">
-            <div class="label">Résultat mensuel</div>
-            <div class="value">+18,4%</div>
-            <div class="desc">Vision rapide des performances de l’entreprise.</div>
-          </div>
-          <div class="mini-box">
-            <div class="label">Documents</div>
-            <div class="value">124</div>
-            <div class="desc">Factures, pièces et autorisations centralisées.</div>
-          </div>
-          <div class="mini-box">
-            <div class="label">Écritures</div>
-            <div class="value">2 846</div>
-            <div class="desc">Transactions suivies dans une base structurée.</div>
-          </div>
-          <div class="mini-box">
-            <div class="label">Conformité</div>
-            <div class="value">OK</div>
-            <div class="desc">Contrôle des champs essentiels avant validation.</div>
-          </div>
+      <section class="section">
+        <div class="section-head">
+          <div class="section-kicker">// Le problème</div>
+          <h2>Les PME, entreprises et ONG africaines méritent mieux qu'Excel.</h2>
+          <p>Les outils comptables classiques restent trop chers, trop dépendants d'internet et rarement pensés pour les réalités OHADA, le Mobile Money et la gestion quotidienne des organisations locales.</p>
         </div>
-      </div>
-    </section>
+        <div class="problem-grid">
+          <article class="info-card"><h3>Solutions trop coûteuses</h3><p>Les grands ERP sont souvent hors de portée des PME, associations et jeunes entreprises de la zone UEMOA.</p></article>
+          <article class="info-card"><h3>Dépendance à internet</h3><p>Beaucoup d'outils deviennent inutilisables dès que la connexion est instable ou absente.</p></article>
+          <article class="info-card"><h3>Mobile Money ignoré</h3><p>Les paiements locaux, très présents dans les transactions africaines, sont rarement intégrés au suivi comptable.</p></article>
+          <article class="info-card"><h3>OHADA peu adapté</h3><p>Les solutions généralistes ne couvrent pas toujours correctement les exigences comptables OHADA et SYSCOHADA.</p></article>
+        </div>
+      </section>
 
-    <section class="features">
-      <article class="feature">
-        <div class="icon">01</div>
-        <h4>Inscription guidée</h4>
-        <p>Un parcours simple pour créer le compte, renseigner l’entreprise et choisir les options utiles dès le départ.</p>
-      </article>
+      <section class="section" id="solution">
+        <div class="section-head">
+          <div class="section-kicker">// La solution</div>
+          <h2>Un outil de gestion complet, conçu pour les réalités africaines.</h2>
+          <p>Fintech évolue vers une plateforme qui réunit les modules essentiels d'une organisation : comptabilité, documents, facturation, stock, paie, relation client et pilotage intelligent.</p>
+        </div>
+        <div class="module-grid">
+          <article class="info-card"><h3>Comptabilisation</h3><p>Saisie, classement et génération des écritures comptables selon la logique métier de l'entreprise.</p><span class="card-tag">Module métier</span></article>
+          <article class="info-card"><h3>Éditions de données</h3><p>Préparation, correction, structuration et export des données comptables utiles à la gestion.</p><span class="card-tag">Données</span></article>
+          <article class="info-card"><h3>Analyse et conseil</h3><p>Interprétation intelligente des indicateurs pour aider le dirigeant ou l'ONG à décider.</p><span class="card-tag">Conseil IA</span></article>
+          <article class="info-card"><h3>Pièces justificatives</h3><p>Collecte, dépôt, contrôle et rattachement des factures, reçus, contrats et documents comptables.</p><span class="card-tag">Documents</span></article>
+          <article class="info-card"><h3>Gestion de stock</h3><p>Suivi des entrées, sorties, niveaux disponibles et alertes de réapprovisionnement.</p><span class="card-tag">Stock</span></article>
+          <article class="info-card"><h3>Modules prédictifs</h3><p>Prévisions de trésorerie, détection d'anomalies et anticipation des risques comptables.</p><span class="card-tag">Prédiction</span></article>
+          <article class="info-card"><h3>Audit financier</h3><p>Contrôles des flux, cohérence des écritures, justificatifs et signaux d'alerte financiers.</p><span class="card-tag">Audit</span></article>
+          <article class="info-card"><h3>Audit système</h3><p>Contrôle des accès, actions utilisateurs, sécurité et traçabilité des opérations.</p><span class="card-tag">Sécurité</span></article>
+          <article class="info-card"><h3>API connecteur</h3><p>Connexion aux services externes : banques, Mobile Money, facturation, outils partenaires et exports.</p><span class="card-tag">Connecteurs</span></article>
+          <article class="info-card"><h3>Trésorerie</h3><p>Suivi des encaissements, décaissements, soldes, besoins de liquidité et projections.</p><span class="card-tag">Cashflow</span></article>
+          <article class="info-card"><h3>Paie</h3><p>Gestion des employés, salaires, charges, bulletins et obligations sociales.</p><span class="card-tag">RH</span></article>
+        </div>
+      </section>
 
-      <article class="feature">
-        <div class="icon">02</div>
-        <h4>Gestion comptable structurée</h4>
-        <p>Une base solide pour les comptes, les entreprises, les profils et la logique métier autour de Supabase.</p>
-      </article>
+      <section class="section">
+        <div class="section-head">
+          <div class="section-kicker">// Zone de couverture</div>
+          <h2>Pensé pour l'espace UEMOA.</h2>
+          <p>Une même expérience pour les entreprises, ONG et cabinets qui évoluent dans l'environnement économique ouest-africain.</p>
+        </div>
+        <div class="coverage-grid">
+          <div class="coverage-card">Bénin</div>
+          <div class="coverage-card">Burkina Faso</div>
+          <div class="coverage-card">Côte d'Ivoire</div>
+          <div class="coverage-card">Guinée-Bissau</div>
+          <div class="coverage-card">Mali</div>
+          <div class="coverage-card">Niger</div>
+          <div class="coverage-card">Sénégal</div>
+          <div class="coverage-card">Togo</div>
+        </div>
+      </section>
 
-      <article class="feature">
-        <div class="icon">03</div>
-        <h4>Interface professionnelle</h4>
-        <p>Un design moderne qui inspire confiance et donne immédiatement une image sérieuse de votre solution.</p>
-      </article>
-    </section>
-
-    <div class="footer">
-      © 2026 Telos — Plateforme de gestion comptable.
-    </div>
+      <section class="cta-band">
+        <h2>Créez votre espace Fintech et commencez à structurer votre comptabilité.</h2>
+        <p>Inscrivez le responsable, ajoutez votre Entreprise/ONG, confirmez votre email, puis accédez à votre dashboard sécurisé.</p>
+        <div class="hero-buttons" style="justify-content:center;">
+          <a class="btn-light" href="/signup">Créer un compte</a>
+          <a class="btn-ghost" href="/login">Se connecter</a>
+        </div>
+      </section>
+    </main>
   </div>
 </body>
 </html>

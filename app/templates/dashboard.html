@@ -1,276 +1,97 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | Fintech</title>
-    <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        .dashboard {
-            display: flex;
-            min-height: 100vh;
-            background: #f4f7fb;
-        }
-        .sidebar {
-            width: 280px;
-            background: #0f172a;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            padding: 20px;
-        }
-        .logo-block {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-        .logo-circle {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: #2563eb;
-            display: grid;
-            place-items: center;
-            font-weight: 700;
-        }
-        .company-name {
-            font-size: 18px;
-            font-weight: 700;
-            line-height: 1.2;
-        }
-        .menu a {
-            display: block;
-            color: #cbd5e1;
-            text-decoration: none;
-            padding: 12px 14px;
-            border-radius: 10px;
-            margin-bottom: 8px;
-            transition: 0.2s;
-        }
-        .menu a:hover,
-        .menu a.active {
-            background: rgba(37, 99, 235, 0.18);
-            color: #fff;
-        }
-        .sidebar-footer {
-            margin-top: auto;
-            padding-top: 20px;
-        }
-        .sidebar-footer a {
-            color: #fca5a5;
-            text-decoration: none;
-        }
-        .dashboard-main {
-            flex: 1;
-            padding: 24px;
-        }
-        .topbar {
-            background: #fff;
-            border-radius: 16px;
-            padding: 18px 22px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
-            margin-bottom: 24px;
-        }
-        .topbar-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-        .home-btn {
-            text-decoration: none;
-            background: #e2e8f0;
-            color: #0f172a;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-weight: 600;
-        }
-        .profile-dropdown {
-            position: relative;
-        }
-        .profile-btn {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            border: none;
-            background: #2563eb;
-            color: #fff;
-            font-weight: 700;
-        }
-        .profile-menu {
-            display: none;
-            position: absolute;
-            right: 0;
-            top: 52px;
-            background: #fff;
-            border-radius: 12px;
-            min-width: 200px;
-            box-shadow: 0 14px 30px rgba(15, 23, 42, 0.15);
-            overflow: hidden;
-            z-index: 10;
-        }
-        .profile-menu a {
-            display: block;
-            padding: 12px 14px;
-            color: #0f172a;
-            text-decoration: none;
-        }
-        .profile-menu a:hover {
-            background: #f1f5f9;
-        }
-        .profile-dropdown.open .profile-menu {
-            display: block;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 18px;
-            margin-bottom: 24px;
-        }
-        .stat-card, .panel {
-            background: #fff;
-            border-radius: 16px;
-            padding: 20px;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-        }
-        .panel-grid {
-            display: grid;
-            grid-template-columns: 2fr 1fr;
-            gap: 18px;
-        }
-        .quick-actions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 22px;
-        }
-        .quick-actions a {
-            text-decoration: none;
-            background: #2563eb;
-            color: #fff;
-            padding: 11px 16px;
-            border-radius: 10px;
-            font-weight: 600;
-        }
-        .quick-actions a.secondary {
-            background: #0f172a;
-        }
-        @media (max-width: 992px) {
-            .dashboard { flex-direction: column; }
-            .sidebar { width: 100%; }
-            .stats-grid, .panel-grid { grid-template-columns: 1fr 1fr; }
-        }
-        @media (max-width: 700px) {
-            .stats-grid, .panel-grid { grid-template-columns: 1fr; }
-            .topbar { flex-direction: column; align-items: flex-start; gap: 12px; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
 </head>
 <body>
-    <div class="dashboard">
-        <aside class="sidebar">
-            <div class="logo-block">
-                <div class="logo-circle">F</div>
-                <div>
-                    <div class="company-name">{{ company_name or "Fintech" }}</div>
-                    <small>{{ activity_label or "Entreprise" }}</small>
-                </div>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <div class="company-block">
+        <div class="company-logo">{{ (company_name or 'F')[:1].upper() }}</div>
+        <div>
+          <div class="company-title">{{ company_name }}</div>
+          <div class="company-subtitle">{{ activity_label }}</div>
+        </div>
+      </div>
+
+      <nav>
+        <a href="/dashboard" class="active">Tableau de bord</a>
+        <a href="/dashboard/comptabilisation">Comptabilisation</a>
+        <a href="/dashboard/pieces">Pièces justificatives</a>
+        <a href="/dashboard/stock">Gestion de stock</a>
+        <a href="/dashboard/tresorerie">Trésorerie</a>
+        <a href="/dashboard/paie">Paie</a>
+        <a href="/dashboard/audit-financier">Audit financier</a>
+        <a href="/dashboard/analyse-conseil">Analyse et conseil</a>
+        <a href="/dashboard/api-connecteurs">API connecteur</a>
+        {% if is_accounting_firm %}
+        <a href="/dashboard/clients">Gérer les clients</a>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn-secondary" href="/">Accueil</a>
+        <a class="btn-danger" href="/logout">Déconnexion</a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Tableau de bord</h1>
+          <p>{{ welcome_message }}</p>
+        </div>
+        <div class="top-actions">
+          <a class="btn-secondary" href="/">Accueil</a>
+          <div class="profile-menu-wrap" id="profileWrap">
+            <button class="profile-button" type="button" id="profileButton">{{ initials }}</button>
+            <div class="profile-menu">
+              <a href="/profile">Modifier le profil</a>
+              <a href="/forgot-password">Restaurer le mot de passe</a>
+              <a href="/logout">Se déconnecter</a>
             </div>
+          </div>
+        </div>
+      </header>
 
-            <nav class="menu">
-                <a href="/dashboard" class="active">Tableau de bord</a>
-                <a href="/dashboard/employees">Accès employés</a>
-                <a href="/dashboard/company">Entreprise</a>
-                <a href="/dashboard/documents">Documents</a>
-                <a href="/dashboard/accounting">Comptabilité</a>
-                <a href="/dashboard/audit">Audit</a>
-                <a href="/dashboard/stock">Stock</a>
-                <a href="/dashboard/notifications">Notifications</a>
-                {% if is_accounting_firm %}
-                <a href="/dashboard/clients" class="fw-bold text-warning">Gérer client</a>
-                {% endif %}
-            </nav>
+      <section class="kpi-grid">
+        <article class="kpi"><span>Statut du compte</span><strong>Actif</strong></article>
+        <article class="kpi"><span>Entreprise</span><strong>{{ metadata.legal_status or 'UEMOA' }}</strong></article>
+        <article class="kpi"><span>Accompagnement</span><strong>{{ metadata.accountant_label or 'Fintech' }}</strong></article>
+        <article class="kpi"><span>Modules actifs</span><strong>11</strong></article>
+      </section>
 
-            <div class="sidebar-footer">
-                <a href="/auth/logout">Déconnexion</a>
-            </div>
-        </aside>
+      <section class="panel-grid">
+        <article class="panel">
+          <h3>Priorités comptables intelligentes</h3>
+          <div class="status-list">
+            <div class="status-row"><span>Importer les pièces justificatives</span><span class="badge">À faire</span></div>
+            <div class="status-row"><span>Configurer le plan comptable SYSCOHADA</span><span class="badge">Prêt</span></div>
+            <div class="status-row"><span>Activer l'analyse et conseil par le cœur cognitif</span><span class="badge">Bientôt</span></div>
+            <div class="status-row"><span>Préparer trésorerie, paie, stock et audit financier</span><span class="badge">Modules</span></div>
+          </div>
+        </article>
+        <article class="panel">
+          <h3>Profil</h3>
+          <p class="subtle">{{ first_name }} gère {{ company_name }} depuis son espace sécurisé.</p>
+          <a class="btn-main" href="/profile">Modifier le profil</a>
+        </article>
+      </section>
+    </main>
+  </div>
 
-        <main class="dashboard-main">
-            <header class="topbar">
-                <div>
-                    <h1>Tableau de bord</h1>
-                    <p>Bienvenue dans votre espace de gestion comptable.</p>
-                </div>
-
-                <div class="topbar-actions">
-                    <a href="/" class="home-btn">Accueil</a>
-                    <div class="profile-dropdown" id="profileDropdown">
-                        <button type="button" class="profile-btn" id="profileBtn">P</button>
-                        <div class="profile-menu">
-                            <a href="/dashboard/profile/edit">Modifier le profil</a>
-                            <a href="/dashboard/profile/delete">Supprimer le profil</a>
-                            <a href="/auth/logout">Se déconnecter</a>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
-            <section class="quick-actions">
-                <a href="/dashboard/employees/create">Créer accès employé</a>
-                <a href="/dashboard/company/edit" class="secondary">Modifier l’entreprise</a>
-                <a href="/dashboard/documents/upload" class="secondary">Ajouter document</a>
-            </section>
-
-            <section class="stats-grid">
-                <div class="stat-card">
-                    <span>Utilisateurs</span>
-                    <strong>120</strong>
-                </div>
-                <div class="stat-card">
-                    <span>Entreprises</span>
-                    <strong>86</strong>
-                </div>
-                <div class="stat-card">
-                    <span>Cabinets</span>
-                    <strong>24</strong>
-                </div>
-                <div class="stat-card">
-                    <span>Documents</span>
-                    <strong>341</strong>
-                </div>
-            </section>
-
-            <section class="panel-grid">
-                <div class="panel">
-                    <h3>Activités récentes</h3>
-                    <p>Les dernières actions des utilisateurs apparaîtront ici.</p>
-                </div>
-                <div class="panel">
-                    <h3>Alertes</h3>
-                    <p>Les notifications critiques seront affichées ici.</p>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <script>
-        const profileDropdown = document.getElementById("profileDropdown");
-        const profileBtn = document.getElementById("profileBtn");
-
-        profileBtn.addEventListener("click", () => {
-            profileDropdown.classList.toggle("open");
-        });
-
-        document.addEventListener("click", (e) => {
-            if (!profileDropdown.contains(e.target)) {
-                profileDropdown.classList.remove("open");
-            }
-        });
-    </script>
+  <script>
+    const wrap = document.getElementById('profileWrap');
+    document.getElementById('profileButton').addEventListener('click', () => wrap.classList.toggle('open'));
+    document.addEventListener('click', (event) => {
+      if (!wrap.contains(event.target)) wrap.classList.remove('open');
+    });
+  </script>
 </body>
 </html>
