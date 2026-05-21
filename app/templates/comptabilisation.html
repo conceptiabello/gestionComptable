@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comptabilisation | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <style>
+    .doc-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+    .doc-table th, .doc-table td { padding: 14px; text-align: left; border-bottom: 1px solid var(--line); }
+    .doc-table th { background: var(--soft); font-size: 13px; font-weight: 800; color: var(--navy); }
+    .status-pill { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; display: inline-block; }
+    .status-uploaded { background: #e8eef5; color: var(--navy); }
+    .status-journalized { background: #e9fbf4; color: var(--green); }
+    .status-invalid { background: #fff1f0; color: var(--danger); }
+    .status-auth-req { background: #fff9e6; color: #856404; }
+    .ai-btn { background: var(--navy); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    .ai-btn:hover { opacity: 0.9; }
+    .ai-btn i { font-style: normal; font-size: 14px; }
+    .replace-btn { background: var(--teal); color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    {% set active_page = 'comptabilisation' %}
+    {% include 'sidebar.html' %}
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Comptabilisation</h1>
+          <p>Importez vos pièces et utilisez l'IA pour l'auto-journalisation.</p>
+        </div>
+        <button class="btn-main" onclick="document.getElementById('uploadDocModal').style.display='block'">+ Importer une pièce</button>
+      </header>
+
+      {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+      {% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+
+      <table class="doc-table">
+        <thead>
+          <tr>
+            <th>Nom du fichier</th>
+            <th>Type</th>
+            <th>Date d'import</th>
+            <th>Statut</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if documents %}
+            {% for doc in documents %}
+            <tr>
+              <td><a href="{{ doc.public_url }}" target="_blank">{{ doc.file_name }}</a></td>
+              <td>{{ doc.document_type|capitalize }}</td>
+              <td>{{ doc.created_at }}</td>
+              <td>
+                <span class="status-pill status-{{ doc.status.replace('_', '-') }}">
+                  {% if doc.status == 'uploaded' %}Importé
+                  {% elif doc.status == 'journalized' %}Journalisation faite
+                  {% elif doc.status == 'invalid' %}Validation échouée
+                  {% elif doc.status == 'authorization_requested' %}Demande d'autorisation
+                  {% endif %}
+                </span>
+              </td>
+              <td>
+                {% if doc.status == 'uploaded' %}
+                <form method="post" action="/dashboard/comptabilisation/auto-journalize">
+                  <input type="hidden" name="doc_id" value="{{ doc.id }}">
+                  <button type="submit" class="ai-btn"><i>✨</i> Auto-journalisation</button>
+                </form>
+                {% elif doc.status == 'journalized' %}
+                <button class="action-btn" onclick="showEntry('{{ doc.id }}')">Voir l'écriture</button>
+                <div id="entry-{{ doc.id }}" style="display:none; margin-top: 10px; font-size: 11px; background: #f8fafc; padding: 10px; border-radius: 4px; border: 1px solid var(--line);">
+                  <strong>Écriture SYSCOHADA :</strong>
+                  <table style="width:100%; margin-top:5px;">
+                    <tr style="border-bottom: 1px solid #eee;"><th>Compte</th><th>Débit</th><th>Crédit</th></tr>
+                    {% if doc.ai_metadata and doc.ai_metadata.journal_entry %}
+                      {% for line in doc.ai_metadata.journal_entry %}
+                      <tr><td>{{ line.compte }}</td><td>{{ line.debit }}</td><td>{{ line.credit }}</td></tr>
+                      {% endfor %}
+                    {% endif %}
+                  </table>
+                </div>
+                {% elif doc.status == 'invalid' %}
+                <button class="replace-btn" onclick="openReplaceModal('{{ doc.id }}', '{{ doc.file_name }}')">Remplacer la pièce</button>
+                <div class="subtle" style="font-size: 11px; margin-top: 4px; color: var(--danger);">{{ doc.validation_error_message }}</div>
+                {% elif doc.status == 'authorization_requested' %}
+                <span class="subtle">En attente du Owner</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" style="text-align: center; color: var(--muted); padding: 40px;">Aucune pièce importée pour le moment.</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </main>
+  </div>
+
+  <!-- Modal d'import -->
+  <div id="uploadDocModal" style="display:none; position:fixed; z-index:10; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+    <div class="form-card" style="margin: 10% auto; padding: 32px; max-width: 500px;">
+      <h2>Importer une pièce justificative</h2>
+      <form method="post" action="/dashboard/comptabilisation/upload" enctype="multipart/form-data">
+        <div class="field">
+          <label>Type de document</label>
+          <select name="document_type" required>
+            <option value="facture">Facture</option>
+            <option value="fiche_paie">Fiche de paie</option>
+            <option value="recu">Reçu</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fichier (PDF, Image)</label>
+          <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('uploadDocModal').style.display='none'">Annuler</button>
+          <button type="submit" class="btn-main">Importer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de remplacement -->
+  <div id="replaceDocModal" style="display:none; position:fixed; z-index:10; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+    <div class="form-card" style="margin: 10% auto; padding: 32px; max-width: 500px;">
+      <h2>Remplacer la pièce invalide</h2>
+      <p class="subtle" id="replaceDocInfo"></p>
+      <form method="post" action="/dashboard/comptabilisation/replace" enctype="multipart/form-data">
+        <input type="hidden" name="old_doc_id" id="oldDocId">
+        <div class="field">
+          <label>Nouveau fichier</label>
+          <input type="file" name="file" accept=".pdf,.png,.jpg,.jpeg" required>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('replaceDocModal').style.display='none'">Annuler</button>
+          <button type="submit" class="btn-main">Valider le remplacement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openReplaceModal(id, name) {
+      document.getElementById('oldDocId').value = id;
+      document.getElementById('replaceDocInfo').innerText = "Remplacement de : " + name;
+      document.getElementById('replaceDocModal').style.display = 'block';
+    }
+    function showEntry(id) {
+      const el = document.getElementById('entry-' + id);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+  </script>
+</body>
+</html>

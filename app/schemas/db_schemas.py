@@ -99,6 +99,29 @@ class AccountingFirmUpdate(BaseModel):
     status: Optional[str] = None
 
 
+class SupportingDocumentBase(BaseModel):
+    company_id: str
+    uploaded_by: str
+    file_path: str
+    file_name: str
+    document_type: str  # facture, fiche_paie, recu, autre
+    status: str = "uploaded"  # uploaded, journalized, invalid, authorization_requested
+    ai_metadata: Optional[dict] = None
+    invoice_number: Optional[str] = None
+    has_qr_code: bool = False
+    validation_error_message: Optional[str] = None
+
+
+class SupportingDocumentCreate(SupportingDocumentBase):
+    pass
+
+
+class SupportingDocumentRead(SupportingDocumentBase):
+    id: str
+    created_at: datetime
+    updated_at: Optional[datetime] = None
+
+
 class AccountingFirmRead(AccountingFirmBase):
     id: str
     created_at: Optional[datetime] = None

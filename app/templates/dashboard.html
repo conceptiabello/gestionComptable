@@ -11,40 +11,20 @@
 </head>
 <body>
   <div class="dashboard-layout">
-    <aside class="sidebar">
-      <div class="company-block">
-        <div class="company-logo">{{ (company_name or 'F')[:1].upper() }}</div>
-        <div>
-          <div class="company-title">{{ company_name }}</div>
-          <div class="company-subtitle">{{ activity_label }}</div>
-        </div>
-      </div>
-
-      <nav>
-        <a href="/dashboard" class="active">Tableau de bord</a>
-        <a href="/dashboard/comptabilisation">Comptabilisation</a>
-        <a href="/dashboard/pieces">Pièces justificatives</a>
-        <a href="/dashboard/stock">Gestion de stock</a>
-        <a href="/dashboard/tresorerie">Trésorerie</a>
-        <a href="/dashboard/paie">Paie</a>
-        <a href="/dashboard/audit-financier">Audit financier</a>
-        <a href="/dashboard/analyse-conseil">Analyse et conseil</a>
-        <a href="/dashboard/api-connecteurs">API connecteur</a>
-        {% if is_accounting_firm %}
-        <a href="/dashboard/clients">Gérer les clients</a>
-        {% endif %}
-      </nav>
-
-      <div class="sidebar-footer">
-        <a class="btn-secondary" href="/">Accueil</a>
-        <a class="btn-danger" href="/logout">Déconnexion</a>
-      </div>
-    </aside>
+    {% set active_page = 'dashboard' %}
+    {% include 'sidebar.html' %}
 
     <main class="main-area">
+      {% if metadata.account_status == 'pending_verification' %}
+      <div class="alert success" style="background: #fff9e6; color: #856404; border: 1px solid #ffeeba; margin-bottom: 24px;">
+        <strong>Compte en cours de vérification</strong><br>
+        Vos documents (IFU, RCCM) sont en cours d'analyse par nos services. Certaines fonctionnalités peuvent être limitées.
+      </div>
+      {% endif %}
+
       <header class="topbar">
         <div>
-          <h1>Tableau de bord</h1>
+          <h1>Tableau de bord (MIS A JOUR)</h1>
           <p>{{ welcome_message }}</p>
         </div>
         <div class="top-actions">
@@ -60,29 +40,7 @@
         </div>
       </header>
 
-      <section class="kpi-grid">
-        <article class="kpi"><span>Statut du compte</span><strong>Actif</strong></article>
-        <article class="kpi"><span>Entreprise</span><strong>{{ metadata.legal_status or 'UEMOA' }}</strong></article>
-        <article class="kpi"><span>Accompagnement</span><strong>{{ metadata.accountant_label or 'Fintech' }}</strong></article>
-        <article class="kpi"><span>Modules actifs</span><strong>11</strong></article>
-      </section>
-
-      <section class="panel-grid">
-        <article class="panel">
-          <h3>Priorités comptables intelligentes</h3>
-          <div class="status-list">
-            <div class="status-row"><span>Importer les pièces justificatives</span><span class="badge">À faire</span></div>
-            <div class="status-row"><span>Configurer le plan comptable SYSCOHADA</span><span class="badge">Prêt</span></div>
-            <div class="status-row"><span>Activer l'analyse et conseil par le cœur cognitif</span><span class="badge">Bientôt</span></div>
-            <div class="status-row"><span>Préparer trésorerie, paie, stock et audit financier</span><span class="badge">Modules</span></div>
-          </div>
-        </article>
-        <article class="panel">
-          <h3>Profil</h3>
-          <p class="subtle">{{ first_name }} gère {{ company_name }} depuis son espace sécurisé.</p>
-          <a class="btn-main" href="/profile">Modifier le profil</a>
-        </article>
-      </section>
+      <!-- Zone centrale nettoyée -->
     </main>
   </div>
 

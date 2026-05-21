@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trésorerie | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <style>
+    .cash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px; }
+    .cash-card { padding: 25px; border-radius: 12px; border: 1px solid var(--line); }
+    .cash-card.in { border-left: 5px solid var(--green); }
+    .cash-card.out { border-left: 5px solid var(--danger); }
+    .cash-card .label { font-size: 14px; color: var(--muted); margin-bottom: 5px; }
+    .cash-card .amount { font-size: 24px; font-weight: 800; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    {% set active_page = 'tresorerie' %}
+    {% include 'sidebar.html' %}
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Trésorerie</h1>
+          <p>Validez les paiements et suivez les flux monétaires de votre entreprise.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn-main">Lancer un paiement</button>
+        </div>
+      </header>
+
+      <section class="cash-grid">
+        <div class="cash-card in">
+          <div class="label">Entrées (Mois en cours)</div>
+          <div class="amount" style="color: var(--green);">+ {{ "{:,.0f}".format(cash_flow.in).replace(',', ' ') }} CFA</div>
+        </div>
+        <div class="cash-card out">
+          <div class="label">Sorties (Mois en cours)</div>
+          <div class="amount" style="color: var(--danger);">- {{ "{:,.0f}".format(cash_flow.out).replace(',', ' ') }} CFA</div>
+        </div>
+      </section>
+
+      {% if cash_flow.pending_owner > 0 %}
+      <div class="alert info" style="background: #e8f4fd; color: #0c5460; border: 1px solid #bee5eb; margin-bottom: 24px;">
+        <strong>Demandes en attente du Owner :</strong> {{ cash_flow.pending_owner }} paiements nécessitent une validation supérieure.
+      </div>
+      {% endif %}
+
+      <section class="panel">
+        <h3>Paiements à valider</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+          <thead>
+            <tr style="text-align: left; border-bottom: 1px solid var(--line);">
+              <th style="padding: 12px;">Bénéficiaire</th>
+              <th>Motif</th>
+              <th>Montant</th>
+              <th>Type</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="padding: 12px;">Sénégal Telecom</td>
+              <td>Facture Internet Mars</td>
+              <td>45 000 CFA</td>
+              <td>Standard</td>
+              <td><button class="btn-main" style="padding: 5px 10px; font-size: 12px;">Valider</button></td>
+            </tr>
+            <tr>
+              <td style="padding: 12px;">Jean Dupont</td>
+              <td>Régularisation Salaire</td>
+              <td>850 000 CFA</td>
+              <td><span class="badge" style="background: #fff9e6; color: #856404;">Sensible</span></td>
+              <td><button class="btn-secondary" style="padding: 5px 10px; font-size: 12px;" onclick="alert('Demande envoyée au Owner.')">Demander validation Owner</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin KYB | Fintech</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <style>
+    .admin-container { padding: 40px; max-width: 1200px; margin: 0 auto; }
+    .verification-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .ai-report { background: #f8fafc; border-left: 4px solid var(--navy); padding: 16px; margin: 16px 0; font-family: monospace; font-size: 13px; }
+    .status-tag { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+    .status-pending { background: #fff9e6; color: #856404; }
+    .doc-link { color: var(--navy); text-decoration: underline; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="admin-container">
+    <header style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1>Validation des Inscriptions (KYB)</h1>
+        <p>Interface Administrateur - Vérification assistée par l'IA</p>
+      </div>
+      <a href="/dashboard" class="btn-secondary">Retour Dashboard</a>
+    </header>
+
+    {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+
+    {% if users %}
+      {% for user in users %}
+      <div class="verification-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <h3 style="margin: 0;">{{ user.user_metadata.company_name }}</h3>
+            <p class="subtle">{{ user.email }} • {{ user.user_metadata.country.capitalize() }}</p>
+          </div>
+          <span class="status-tag status-pending">En attente de validation</span>
+        </div>
+
+        <div class="grid-2" style="margin-top: 20px;">
+          <div>
+            <h4>Informations déclarées</h4>
+            <p><strong>IFU :</strong> {{ user.user_metadata.company_ifu }}</p>
+            <p><strong>RCCM :</strong> {{ user.user_metadata.company_rccm }}</p>
+            {% if user.user_metadata.order_membership_number %}
+            <p><strong>N° Ordre :</strong> {{ user.user_metadata.order_membership_number }}</p>
+            {% endif %}
+            <p><strong>Documents :</strong> 
+              <a href="{{ user.justificatif_url }}" target="_blank" class="doc-link">Justificatif Existence</a>
+              {% if user.authorization_url %}
+              | <a href="{{ user.authorization_url }}" target="_blank" class="doc-link">Autorisation Cabinet</a>
+              {% endif %}
+            </p>
+          </div>
+          <div>
+            <h4>Rapport du Cœur Cognitif (IA)</h4>
+            <div class="ai-report">
+              <strong>Analyse Vision (OCR) :</strong><br>
+              {{ user.user_metadata.ai_verification_details.vision_analysis }}
+              <br><br>
+              <strong>Vérification Registres :</strong><br>
+              {{ user.user_metadata.ai_verification_details.registry_check }}
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top: 24px; display: flex; gap: 12px;">
+          <form method="post" action="/admin/kyb/approve">
+            <input type="hidden" name="user_id" value="{{ user.id }}">
+            <button type="submit" class="btn-main">Approuver l'entreprise</button>
+          </form>
+          <form method="post" action="/admin/kyb/reject">
+            <input type="hidden" name="user_id" value="{{ user.id }}">
+            <button type="submit" class="btn-danger">Rejeter l'inscription</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="panel" style="text-align: center; padding: 60px;">
+        <p class="subtle">Aucune inscription en attente de vérification.</p>
+      </div>
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gérer accès employé | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <style>
+    .status-badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .status-active { background: #e9fbf4; color: var(--green); }
+    .status-suspended { background: #fff1f0; color: var(--danger); }
+    .action-btn {
+      padding: 6px 12px;
+      font-size: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #fff;
+      cursor: pointer;
+    }
+    .history-card {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    {% set active_page = 'equipe' %}
+    {% include 'sidebar.html' %}
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Gérer accès employé</h1>
+          <p>Supervisez les accès, l'activité et les tâches de vos collaborateurs.</p>
+        </div>
+        <button class="btn-main" onclick="document.getElementById('addEmployeeModal').style.display='block'">+ Créer un accès</button>
+      </header>
+
+      {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+      {% if success %}<div class="alert success">{{ success }}</div>{% endif %}
+
+      <section class="panel" style="margin-top: 24px;">
+        <h3>Collaborateurs et Activité</h3>
+        <div class="status-list">
+          {% if employees %}
+            {% for emp in employees %}
+            <div class="status-row" style="flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px;">
+              <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                <div>
+                  <strong>{{ emp.user_metadata.full_name }}</strong> 
+                  <span class="status-badge {{ 'status-suspended' if emp.user_metadata.suspended else 'status-active' }}">
+                    {{ 'Suspendu' if emp.user_metadata.suspended else 'Actif' }}
+                  </span>
+                  <br>
+                  <span class="subtle">{{ emp.email }} • {{ emp.user_metadata.role_label }}</span>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                  <form method="post" action="/dashboard/equipe/toggle-status">
+                    <input type="hidden" name="employee_id" value="{{ emp.id }}">
+                    <button type="submit" class="action-btn">
+                      {{ 'Réactiver' if emp.user_metadata.suspended else 'Suspendre' }}
+                    </button>
+                  </form>
+                </div>
+              </div>
+              
+              <div class="history-card">
+                <div><strong>Dernière connexion :</strong> {{ emp.last_sign_in_at or 'Jamais connecté' }}</div>
+                <div><strong>Tâches assignées :</strong> {{ emp.user_metadata.assigned_tasks or 'Aucune tâche en cours' }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="subtle">Aucun employé créé pour le moment.</p>
+          {% endif %}
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal d'ajout (Simple pour le test) -->
+  <div id="addEmployeeModal" style="display:none; position:fixed; z-index:10; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5);">
+    <div class="form-card" style="margin: 10% auto; padding: 32px; max-width: 500px;">
+      <h2>Ajouter un collaborateur</h2>
+      <form method="post" action="/dashboard/equipe/add">
+        <div class="field"><label>Prénom</label><input name="first_name" required></div>
+        <div class="field"><label>Nom</label><input name="last_name" required></div>
+        <div class="field"><label>Email professionnel</label><input type="email" name="email" required></div>
+        <div class="field">
+          <label>Rôle</label>
+          <select name="role" required>
+            {% for role in available_roles %}
+            <option value="{{ role.code }}">{{ role.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field"><label>Mot de passe provisoire</label><input type="password" name="password" required></div>
+        <div class="form-actions">
+          <button type="button" class="btn-secondary" onclick="document.getElementById('addEmployeeModal').style.display='none'">Annuler</button>
+          <button type="submit" class="btn-main">Créer l'accès</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

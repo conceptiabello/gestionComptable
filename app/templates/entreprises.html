@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gérer les entreprises | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+</head>
+<body>
+  <div class="dashboard-layout">
+    {% set active_page = 'entreprises' %}
+    {% include 'sidebar.html' %}
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Gestion des entreprises clientes</h1>
+          <p>Espace dédié aux cabinets d'expertise pour gérer leurs clients.</p>
+        </div>
+        <div class="top-actions">
+          <button class="btn-main">+ Ajouter une entreprise</button>
+        </div>
+      </header>
+
+      <section class="panel" style="margin-top: 24px;">
+        <h3>Liste des entreprises suivies</h3>
+        <p class="subtle">Vous n'avez pas encore d'entreprises clientes rattachées.</p>
+        
+        <div style="margin-top: 20px; border: 2px dashed var(--line); padding: 40px; text-align: center; border-radius: 8px; color: var(--muted);">
+          Les entreprises que vous accompagnez apparaîtront ici.
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analyse & Conseil | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <style>
+    .analysis-controls { background: #fff; padding: 20px; border-radius: 12px; border: 1px solid var(--line); display: flex; gap: 20px; align-items: flex-end; margin-bottom: 30px; }
+    .analysis-results { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+    .chart-placeholder { background: #f8fafc; border: 2px dashed var(--line); height: 300px; display: flex; align-items: center; justify-content: center; color: var(--muted); border-radius: 8px; }
+    .ai-advice { background: #e9fbf4; border: 1px solid var(--green); padding: 20px; border-radius: 12px; }
+    .ai-advice h4 { color: var(--green); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout">
+    {% set active_page = 'analyse' %}
+    {% include 'sidebar.html' %}
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Analyse & Conseil</h1>
+          <p>Évaluez la performance de votre entreprise et recevez des conseils stratégiques.</p>
+        </div>
+      </header>
+
+      <section class="analysis-controls">
+        <div class="field" style="margin: 0; flex: 1;">
+          <label>Type d'analyse</label>
+          <select>
+            <option>Valeur Ajoutée</option>
+            <option>Marge Brute</option>
+            <option>Seuil de Rentabilité</option>
+            <option>Capacité d'Autofinancement</option>
+          </select>
+        </div>
+        <div class="field" style="margin: 0; flex: 1;">
+          <label>Période</label>
+          <select>
+            <option>Mois dernier</option>
+            <option>Trimestre en cours</option>
+            <option>Année 2024</option>
+          </select>
+        </div>
+        <button class="btn-main" style="height: 44px;" onclick="document.getElementById('results').style.display='grid'">Lancer l'analyse</button>
+      </section>
+
+      <section class="analysis-results" id="results" style="display: none;">
+        <div class="panel">
+          <h3>Visualisation de la Valeur Ajoutée</h3>
+          <div class="chart-placeholder">
+            [ Graphique de performance - Simulation ]
+          </div>
+          <div style="margin-top: 20px;">
+            <p><strong>Total Valeur Ajoutée :</strong> 12 500 000 CFA</p>
+            <p><strong>Progression :</strong> <span style="color: var(--green);">+15% vs période précédente</span></p>
+          </div>
+        </div>
+        
+        <div class="ai-advice">
+          <h4><i>✨</i> Conseil de l'IA</h4>
+          <p style="font-size: 14px; line-height: 1.6;">Votre valeur ajoutée est en forte progression. Nous vous conseillons d'optimiser vos charges externes (notamment les frais de transport) pour maximiser votre excédent brut d'exploitation.</p>
+          <hr style="margin: 15px 0; border: 0; border-top: 1px solid rgba(0,0,0,0.1);">
+          <p style="font-size: 13px; color: var(--muted);">Basé sur l'analyse de vos 3 derniers mois d'activité.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

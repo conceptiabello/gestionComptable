@@ -1,0 +1,30 @@
+<aside class="sidebar">
+  <div class="company-block">
+    <div class="company-logo">{{ (metadata.company_name or 'F')[:1].upper() }}</div>
+    <div>
+      <div class="company-title">{{ metadata.company_name }}</div>
+      <div class="company-subtitle">{{ metadata.activity_label }}</div>
+    </div>
+  </div>
+
+  <nav>
+    <a href="/dashboard" class="{{ 'active' if active_page == 'dashboard' }}">Tableau de bord</a>
+    
+    {% if metadata.user_role == 'admin' %}
+    <a href="/dashboard/equipe" class="{{ 'active' if active_page == 'equipe' }}" style="margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px; color: #72e5d1;">Gérer accès employé</a>
+    {% endif %}
+
+    {% if metadata.user_role == 'admin' and metadata.is_accounting_firm %}
+    <a href="/dashboard/entreprises" class="{{ 'active' if active_page == 'entreprises' }}" style="color: #43d3bd;">Gérer les entreprises</a>
+    {% endif %}
+
+    {% if metadata.user_role == 'admin' and user.email == 'belloconceptia@gmail.com' %}
+    <a href="/admin/kyb" class="{{ 'active' if active_page == 'kyb' }}" style="color: #ffcc00;">Validation Inscriptions (KYB)</a>
+    {% endif %}
+  </nav>
+
+  <div class="sidebar-footer">
+    <a class="btn-secondary" href="/">Accueil</a>
+    <a class="btn-danger" href="/logout">Déconnexion</a>
+  </div>
+</aside>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audit Financier | Fintech</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/style.css') }}">
+  <style>
+    .audit-flow { display: flex; justify-content: space-between; margin-bottom: 30px; position: relative; }
+    .audit-flow::after { content: ''; position: absolute; top: 15px; left: 0; right: 0; height: 2px; background: var(--line); z-index: 1; }
+    .flow-step { z-index: 2; background: #f8fafc; padding: 5px 15px; border-radius: 20px; border: 2px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted); }
+    .flow-step.active { border-color: var(--navy); color: var(--navy); background: #fff; }
+    .flow-step.done { border-color: var(--green); color: var(--green); background: #e9fbf4; }
+    .report-preview { background: #fff; border: 1px solid var(--line); padding: 40px; min-height: 400px; margin-top: 20px; position: relative; }
+    .stamp { position: absolute; bottom: 40px; right: 40px; border: 3px solid var(--danger); color: var(--danger); padding: 10px; transform: rotate(-15deg); font-weight: 900; display: none; }
+    .archived .stamp { display: block; }
+  </style>
+</head>
+<body>
+  <div class="dashboard-layout {{ 'archived' if audit_status == 'archived' }}">
+    {% set active_page = 'audit' %}
+    {% include 'sidebar.html' %}
+
+    <main class="main-area">
+      <header class="topbar">
+        <div>
+          <h1>Audit Financier</h1>
+          <p>Générez, analysez et validez vos rapports financiers certifiés.</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          {% if audit_status == 'draft' %}
+          <button class="btn-main">Générer Rapport IA</button>
+          {% elif audit_status == 'internal_validated' %}
+          <button class="btn-main">Envoyer à l'Auditeur Externe</button>
+          {% elif audit_status == 'external_validated' %}
+          <button class="btn-main">Validation Finale (Owner)</button>
+          {% endif %}
+        </div>
+      </header>
+
+      <section class="audit-flow">
+        <div class="flow-step {{ 'done' if audit_status != 'draft' else 'active' }}">Système (IA)</div>
+        <div class="flow-step {{ 'done' if audit_status in ['external_validated', 'owner_validated', 'archived'] else ('active' if audit_status == 'internal_validated' else '') }}">Auditeur Interne</div>
+        <div class="flow-step {{ 'done' if audit_status in ['owner_validated', 'archived'] else ('active' if audit_status == 'external_validated' else '') }}">Auditeur Externe</div>
+        <div class="flow-step {{ 'done' if audit_status == 'archived' else ('active' if audit_status == 'owner_validated' else '') }}">Validation Owner</div>
+      </section>
+
+      <section class="panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3>Rapport d'audit financier - 2024</h3>
+          {% if audit_status != 'archived' %}
+          <button class="btn-secondary" onclick="alert('Modification autorisée pour l\'auditeur.')">Modifier le rapport</button>
+          {% endif %}
+        </div>
+        
+        <div class="report-preview">
+          <h2 style="text-align: center;">RAPPORT D'AUDIT</h2>
+          <p style="margin-top: 20px;">L'analyse du système indique une conformité de 98% avec les normes SYSCOHADA.</p>
+          <ul style="margin-top: 15px; line-height: 1.6;">
+            <li><strong>Total Actif :</strong> 45 000 000 CFA</li>
+            <li><strong>Total Passif :</strong> 45 000 000 CFA</li>
+            <li><strong>Résultat net :</strong> + 5 400 000 CFA</li>
+          </ul>
+          <p style="margin-top: 20px;">Commentaires de l'auditeur : Les comptes sont réguliers et sincères.</p>
+          
+          <div class="stamp">APPROUVÉ - SANS RÉSERVE</div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

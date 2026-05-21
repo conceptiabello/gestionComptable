@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -49,7 +49,11 @@
               <div class="field"><label>Nom</label><input name="last_name" data-step-one value="{{ form.last_name if form else '' }}" required></div>
             </div>
             <div class="grid-2">
-              <div class="field"><label>Téléphone</label><input name="phone" data-step-one value="{{ form.phone if form else '' }}" required></div>
+              <div class="field">
+                <label>Téléphone personnel</label>
+                <input name="phone" data-step-one value="{{ form.phone if form else '' }}" placeholder="Ex: +229 01000000" required>
+                <div class="subtle" style="font-size: 11px; margin-top: 4px;">Format recommandé : +[Code Pays] [Numéro]</div>
+              </div>
               <div class="field"><label>Email</label><input type="email" name="email" data-step-one value="{{ form.email if form else '' }}" required></div>
             </div>
             <div class="grid-2">
@@ -68,10 +72,14 @@
                 </div>
               </div>
             </div>
-            <div class="conditional" id="orderBox">
+            <div class="conditional show" id="orderBox">
               <div class="grid-2">
-                <div class="field"><label>Numéro d'appartenance à l'ordre</label><input name="order_membership_number" id="orderInput" data-step-one></div>
-                <div class="field"><label>Autorisation d'ouverture du cabinet</label><input type="file" name="authorization_file" id="authorizationFile" data-step-one accept=".pdf,.png,.jpg,.jpeg"></div>
+                <div class="field" id="orderMembershipField" style="display:none;">
+                  <label>Numéro d'appartenance à l'ordre (Expert)</label>
+                  <input name="order_membership_number" id="orderInput" placeholder="Ex: OECCA-BN-2024-0123">
+                  <div class="subtle" style="font-size: 11px; margin-top: 4px;">Format requis : [ORDRE]-[PAYS]-[ANNÉE]-[ID]</div>
+                </div>
+                <div class="field" id="authorizationFileField" style="display:none;"><label>Autorisation d'ouverture du cabinet</label><input type="file" name="authorization_file" id="authorizationFile" accept=".pdf,.png,.jpg,.jpeg"></div>
               </div>
             </div>
             <div class="field-error" id="stepOneError">Veuillez remplir correctement toutes les informations personnelles avant de continuer.</div>
@@ -90,14 +98,38 @@
             </div>
             <div class="grid-2">
               <div class="field"><label>Nom de l'entreprise ou ONG</label><input name="company_name" value="{{ form.company_name if form else '' }}" required></div>
-              <div class="field"><label>Pays UEMOA</label><input name="country" value="{{ form.country if form else 'Bénin' }}" required></div>
+              <div class="field">
+                <label>Téléphone entreprise</label>
+                <input name="company_phone" value="{{ form.company_phone if form else '' }}" placeholder="Ex: +229 21000000" required>
+                <div class="subtle" style="font-size: 11px; margin-top: 4px;">Format recommandé : +[Code Pays] [Numéro]</div>
+              </div>
             </div>
-            <div class="grid-3">
+            <div class="grid-2" style="margin-top: 16px;">
+              <div class="field">
+                <label>Pays UEMOA</label>
+                <select name="country" required>
+                  <option value="">Choisir un pays</option>
+                  {% for c in countries %}
+                  <option value="{{ c.code }}" {% if form and form.country == c.code %}selected{% elif not form and c.code == 'benin' %}selected{% endif %}>{{ c.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label>Forme juridique</label>
+                <select name="legal_status" required><option value="">Choisir</option>{% for item in legal_statuses %}<option value="{{ item.code }}">{{ item.name }}</option>{% endfor %}</select>
+              </div>
+            </div>
+            <div class="grid-2">
               <div class="field"><label>RCCM / Référence</label><input name="company_rccm" value="{{ form.company_rccm if form else '' }}" required></div>
               <div class="field"><label>IFU / NIF</label><input name="company_ifu" value="{{ form.company_ifu if form else '' }}" required></div>
-              <div class="field"><label>Forme juridique</label><select name="legal_status" required><option value="">Choisir</option>{% for item in legal_statuses %}<option value="{{ item.code }}">{{ item.name }}</option>{% endfor %}</select></div>
             </div>
             <div class="field"><label>Adresse de l'entreprise</label><input name="company_address" value="{{ form.company_address if form else '' }}" required></div>
+
+            <div class="field">
+              <label>Justificatif d'existence (Attestation IFU ou RCCM)</label>
+              <input type="file" name="justificatif_file" accept=".pdf,.png,.jpg,.jpeg" required>
+              <div class="subtle" style="font-size: 12px; margin-top: 4px;">Ce document est nécessaire pour valider l'authenticité de votre organisation.</div>
+            </div>
 
             <label>Accompagnement comptable</label>
             <div class="choice-row">
@@ -150,10 +182,15 @@
       }
     }
     function toggleExpertFields() {
-      const show = activitySelect.value === 'expertise_comptable';
-      orderBox.classList.toggle('show', show);
-      orderInput.required = show;
-      authorizationFile.required = show;
+      const isExpert = activitySelect.value === 'expertise_comptable';
+      const orderField = document.getElementById('orderMembershipField');
+      const authFileField = document.getElementById('authorizationFileField');
+      
+      orderField.style.display = isExpert ? 'block' : 'none';
+      authFileField.style.display = isExpert ? 'block' : 'none';
+      
+      orderInput.required = isExpert;
+      authorizationFile.required = isExpert;
       refreshNextButton();
     }
     function toggleAccountant() {
