@@ -184,7 +184,9 @@
             <nav class="menu">
                 <a href="/dashboard" class="active">Tableau de bord</a>
                 <a href="/dashboard/employees">Accès employés</a>
+                {% if is_expert_comptable %}
                 <a href="/dashboard/company">Entreprise</a>
+                {% endif %}
                 <a href="/dashboard/documents">Documents</a>
                 <a href="/dashboard/accounting">Comptabilité</a>
                 <a href="/dashboard/audit">Audit</a>
@@ -222,7 +224,9 @@
 
             <section class="quick-actions">
                 <a href="/dashboard/employees/create">Créer accès employé</a>
+                {% if is_expert_comptable %}
                 <a href="/dashboard/company/edit" class="secondary">Modifier l’entreprise</a>
+                {% endif %}
                 <a href="/dashboard/documents/upload" class="secondary">Ajouter document</a>
             </section>
 
